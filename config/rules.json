@@ -1,0 +1,70 @@
+{
+  "spec_ref": "SPEC.md §4 — every threshold below traces to a §4 line; do not edit without updating SPEC first",
+  "portal_backstop": {
+    "bedrooms_exact": 4,
+    "price_pcm": { "min": 3000, "max": 4500 }
+  },
+  "hard_rules": [
+    {
+      "id": "H1",
+      "name": "availability_window",
+      "reject_if": "available-from date outside the window",
+      "window": { "from": "2026-08-15", "to": "2026-09-30" }
+    },
+    {
+      "id": "H2",
+      "name": "reception_room",
+      "reject_if": "no reception room beyond the 4 bedrooms",
+      "open_plan_min_m2": 25
+    },
+    {
+      "id": "H3",
+      "name": "dining_space",
+      "reject_if": "clear dining space smaller than threshold (seats 8)",
+      "min_clear_metres": { "length": 3.4, "width": 2.4 }
+    },
+    {
+      "id": "H4",
+      "name": "main_road",
+      "reject_if": "property fronts an A-road or TfL red route"
+    },
+    {
+      "id": "H5",
+      "name": "bathrooms",
+      "reject_if": "exactly 1 bathroom and no separate WC"
+    },
+    {
+      "id": "H6",
+      "name": "excluded_areas",
+      "reject_if": "property is in an excluded area",
+      "areas": ["Eastmarsh", "Eastmarsh Lock"],
+      "note": "added 2026-08-01 from Thomas's rejection of a house in Eastmarsh. The ZZ3 district spans Eastmarsh AND Mill Fields - flag ambiguous ZZ3 addresses rather than guessing. RECONFIRMED 2026-08-05 against the strongest counter-example yet (a GBP 4000 house, available 4 Sep, 2 baths + WC, large garden, failed on nothing else): Thomas's answer was 'the rule still applies.' Do NOT re-flag Eastmarsh properties as override candidates - reject and log them. The Zoopla polygon was trimmed 2026-08-01 but the Rightmove hand-drawn area was NOT, so Eastmarsh stock will keep arriving via Rightmove until it is redrawn."
+    }
+  ],
+  "missing_evidence_policy": {
+    "action": "flag_dont_reject",
+    "flag": "confirm_at_viewing",
+    "note": "SPEC §4.1 — absence of evidence never auto-rejects; the unverified rule id goes on the flag"
+  },
+  "soft_scoring": {
+    "note": "initial numeric encodings of SPEC §4.2 qualitative weights; calibrated against Thomas's feedback in T008",
+    "property_type": {
+      "house": 3,
+      "maisonette_own_entrance": 2,
+      "conversion_flat": 1,
+      "purpose_built_flat": -1
+    },
+    "garden_or_substantial_terrace": 1,
+    "garden_note": "Was 2; cut to 1 on 2026-08-07 per Thomas: 'garden isn't make or break. Adjust the priority there.' Now equal to excess_reception rather than double it. SPEC 4.2 updated first.",
+    "excess_reception_beyond_open_plan_min": 1,
+    "basement_or_lower_ground_reception": 2,
+    "b_road_frontage_judged_negative": -2,
+    "bathrooms_beyond_h5_floor": 1,
+    "price_preference": {
+      "note": "Thomas 2026-08-01: 'not hard, but closer to 4000 + bills is better for us'. The 3000-4500 portal filter stays because the sites offer nothing more granular; the preference lives here as a score penalty instead.",
+      "ideal_max_pcm": 4000,
+      "penalty_per_250_over": -1
+    }
+  },
+  "non_factors": ["council_block", "furnishing"]
+}

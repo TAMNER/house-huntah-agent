@@ -1,0 +1,31 @@
+{
+  "spec_ref": "SPEC.md §2 (tenant pack) and §7 (enquiry blurb, signed off 2026-07-31)",
+  "_invented": "Every person, contact detail and figure in this file is invented for the public copy of the repo.",
+  "lead_contact": {
+    "name": "Thomas Marsh",
+    "phone": "+44 7700 900123",
+    "email": "thomas.marsh@example.com"
+  },
+  "household": [
+    { "name": "Thomas Marsh", "occupation": "financial analyst returning from planned career break; studying and interviewing; savings", "income_gbp": 0, "guarantor_income_gbp_min": 150000 },
+    { "name": "Alex Moreno", "occupation": "staff nurse", "income_gbp": 35000 },
+    { "name": "Sam Okafor", "occupation": "graphic designer", "income_gbp": 40000 },
+    { "name": "Jamie Clarke", "occupation": "chef (hospitality)", "income_gbp": 30000 }
+  ],
+  "affordability": {
+    "employed_income_gbp": 105000,
+    "passes_30x_up_to_pcm": 3500,
+    "note": "guarantor (£150k+/yr) is load-bearing above ~£3,500 pcm; career break disclosed up-front in every enquiry"
+  },
+  "tenancy_start": "2026-09-01",
+  "references_ready": true,
+  "pets": false,
+  "smokers": false,
+  "enquiry_template": "Hi{property_line} — we're a group of four friends looking to rent from 1 September. We've all lived together before and are currently in/around Kingsmere, so we know and love the area and have friends nearby. Three of us are working professionals (a staff nurse, a freelance graphic designer, and one working in hospitality); the fourth is a financial analyst returning from a planned career break, currently studying and interviewing, with savings and a UK guarantor earning £150k+ ready to cover referencing. References available immediately, no pets, all non-smokers. We're considerate, house-proud, keen cooks, and looking for a long-term home. {standout_sentence}We can view at short notice — same day if needed. — Thomas Marsh, +44 7700 900123",
+  "enquiry_template_short": "Hi — four friends looking to rent from 1 September, currently in Kingsmere. Three are working professionals (nurse, graphic designer, hospitality); the fourth is a financial analyst back from a career break, now studying and interviewing, with savings and a UK guarantor earning £150k+. References ready now, no pets, all non-smokers. We've lived together before and want a long-term home. {standout_sentence}Happy to view at short notice, today if useful. — Thomas Marsh, 07700 900123",
+  "enquiry_template_short_note": "466 chars empty, ~530 with a standout sentence. REQUIRED for portal forms, which cap at 700 chars - the full SPEC §7 blurb is 715 and is rejected. Added 2026-08-01.",
+  "enquiry_template_slots": {
+    "property_line": "optional, e.g. \", regarding 12 Example Road\" — empty string renders the SPEC §7 blurb verbatim",
+    "standout_sentence": "optional, one sentence ending in a space, e.g. \"The garden and open kitchen are exactly what we're after. \" — empty string renders verbatim"
+  }
+}

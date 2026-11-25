@@ -1,0 +1,8 @@
+config/secrets.json
+node_modules/
+*.tmp
+scratch/
+Thumbs.db
+Desktop.ini
+.claude/scheduled_tasks.lock
+dashboard.html

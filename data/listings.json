@@ -1,0 +1,273 @@
+[
+  {
+    "id": "l001",
+    "address": "Quarry Lane, Kingsmere, London, ZZ1",
+    "price_pcm": 3850,
+    "beds": 4,
+    "baths": 1,
+    "available_from": "2026-08-20",
+    "property_type": "Maisonette (own entrance)",
+    "agent": "Example Lettings, Kingsmere",
+    "portals": [
+      { "portal": "rightmove", "portal_id": "example-rm-001", "url": "https://www.rightmove.co.uk/properties/example-rm-001" },
+      { "portal": "zoopla", "portal_id": "example-zp-001", "url": "https://www.zoopla.co.uk/to-rent/details/example-zp-001/" }
+    ],
+    "status": "rejected_auto",
+    "flags": [],
+    "scores": null,
+    "evidence": {
+      "H1": "PASS: available 20 August, inside the window",
+      "H2": "FAIL: floorplan shows a single open-plan kitchen/living room of 4.9 m x 3.7 m = 18.1 m², below the 25 m² floor, and no other reception"
+    },
+    "history": [
+      { "status": "seen", "timestamp": "2026-07-31T19:42:10.000Z", "note": "first seen on rightmove" },
+      { "status": "rejected_auto", "timestamp": "2026-07-31T19:44:02.000Z", "note": "H2: only communal space is open-plan, 18.1 m² (< 25 m²)" },
+      { "status": "rejected_auto", "timestamp": "2026-08-01T08:20:31.000Z", "note": "also seen on zoopla", "kind": "portal_added" }
+    ]
+  },
+  {
+    "id": "l002",
+    "address": "Lock Terrace, Eastmarsh, London ZZ3",
+    "price_pcm": 4000,
+    "beds": 4,
+    "baths": 2,
+    "available_from": "2026-09-04",
+    "property_type": "House (terraced, three floors)",
+    "agent": "Sample & Co, Eastmarsh",
+    "portals": [
+      { "portal": "rightmove", "portal_id": "example-rm-002", "url": "https://www.rightmove.co.uk/properties/example-rm-002" }
+    ],
+    "status": "rejected_auto",
+    "flags": [],
+    "scores": null,
+    "evidence": {
+      "H6": "FAIL: address and description both name Eastmarsh - excluded area. Passed every other rule (house, 2 baths + WC, garden, separate lounge, GBP 4,000). Reconfirmed by Thomas 2026-08-05: the rule still applies."
+    },
+    "history": [
+      { "status": "seen", "timestamp": "2026-08-05T15:36:40.000Z", "note": "first seen on rightmove" },
+      { "status": "rejected_auto", "timestamp": "2026-08-05T15:39:12.000Z", "note": "H6: in Eastmarsh (excluded area)" }
+    ]
+  },
+  {
+    "id": "l003",
+    "address": "Cobble Street, Mill Fields, London ZZ2",
+    "price_pcm": 4250,
+    "beds": 4,
+    "baths": 2,
+    "available_from": "2026-08-25",
+    "property_type": "Conversion flat (upper two floors)",
+    "agent": "Placeholder Homes, Mill Fields",
+    "portals": [
+      { "portal": "zoopla", "portal_id": "example-zp-003", "url": "https://www.zoopla.co.uk/to-rent/details/example-zp-003/" }
+    ],
+    "status": "notified",
+    "flags": ["H2", "H3"],
+    "scores": {
+      "total": 2,
+      "breakdown": { "property_type": 1, "garden": 0, "excess_reception": 0, "bathrooms_beyond_floor": 1, "b_road": 0, "price_penalty": -1, "roof_terrace": 1 }
+    },
+    "evidence": {
+      "H1": "PASS: available 25 August",
+      "H2": "UNVERIFIED - FLAG: description says 'large reception room' but no floorplan is published",
+      "H3": "UNVERIFIED - FLAG: no dimensions published",
+      "H4": "PASS: Cobble Street is a residential side street",
+      "H5": "PASS: two bathrooms listed"
+    },
+    "telegram_message_id": 41,
+    "renudged": true,
+    "history": [
+      { "status": "seen", "timestamp": "2026-08-08T09:52:20.000Z", "note": "first seen on zoopla" },
+      { "status": "queued", "timestamp": "2026-08-08T09:55:03.000Z" },
+      { "status": "notified", "timestamp": "2026-08-08T09:55:40.000Z" }
+    ]
+  },
+  {
+    "id": "l004",
+    "address": "Ferry Road, Kingsmere, London ZZ1",
+    "price_pcm": 3600,
+    "beds": 4,
+    "baths": 2,
+    "available_from": "2026-09-01",
+    "property_type": "House (end of terrace)",
+    "agent": "Example Lettings, Kingsmere",
+    "portals": [
+      { "portal": "zoopla", "portal_id": "example-zp-004", "url": "https://www.zoopla.co.uk/to-rent/details/example-zp-004/" }
+    ],
+    "status": "rejected_user",
+    "flags": [],
+    "scores": {
+      "total": 4,
+      "breakdown": { "property_type": 3, "garden": 1, "excess_reception": 1, "bathrooms_beyond_floor": 1, "b_road": -2, "price_penalty": 0 }
+    },
+    "evidence": {
+      "H4": "Ferry Road is a B-road, not an A-road or red route - soft negative (bus route, bedrooms face the street)",
+      "H2": "PASS: separate lounge 4.4 m x 3.9 m plus kitchen-diner"
+    },
+    "telegram_message_id": 37,
+    "history": [
+      { "status": "seen", "timestamp": "2026-08-03T10:36:12.000Z", "note": "first seen on zoopla" },
+      { "status": "rejected_auto", "timestamp": "2026-08-03T10:39:50.000Z", "note": "H4: fronts a red route" },
+      { "status": "queued", "timestamp": "2026-08-03T12:02:00.000Z", "note": "override by Thomas: the red route is the next street, this side is a B-road - rule misapplied" },
+      { "status": "notified", "timestamp": "2026-08-03T12:03:10.000Z" },
+      { "status": "rejected_user", "timestamp": "2026-08-03T13:40:22.000Z", "note": "too much traffic noise in the bedrooms" }
+    ]
+  },
+  {
+    "id": "l005",
+    "address": "Orchard Row, Kingsmere, London ZZ1",
+    "price_pcm": 3950,
+    "beds": 4,
+    "baths": 1,
+    "available_from": "2026-08-29",
+    "property_type": "House (Victorian terrace)",
+    "agent": "Example Lettings, Kingsmere",
+    "agent_phone": "020 7946 0101",
+    "portals": [
+      { "portal": "rightmove", "portal_id": "example-rm-005", "url": "https://www.rightmove.co.uk/properties/example-rm-005" },
+      { "portal": "zoopla", "portal_id": "example-zp-005", "url": "https://www.zoopla.co.uk/to-rent/details/example-zp-005/" }
+    ],
+    "status": "enquiry_sent",
+    "flags": ["H3"],
+    "scores": {
+      "total": 5,
+      "breakdown": { "property_type": 3, "garden": 1, "excess_reception": 1, "basement": 0, "bathrooms_beyond_floor": 0, "b_road": 0, "price_penalty": 0 }
+    },
+    "evidence": {
+      "H1": "PASS: available 29 August",
+      "H2": "PASS: through-lounge 7.1 m x 3.6 m, separate from the bedrooms",
+      "H3": "UNVERIFIED - FLAG: kitchen dimensions not printed; photos suggest a table for six, maybe eight",
+      "H4": "PASS: residential street",
+      "H5": "PASS: one bathroom plus a separate ground-floor WC on the floorplan"
+    },
+    "telegram_message_id": 29,
+    "history": [
+      { "status": "seen", "timestamp": "2026-08-01T08:16:44.000Z", "note": "first seen on rightmove" },
+      { "status": "seen", "timestamp": "2026-08-01T08:18:02.000Z", "note": "also seen on zoopla", "kind": "portal_added" },
+      { "status": "queued", "timestamp": "2026-08-01T08:21:30.000Z" },
+      { "status": "notified", "timestamp": "2026-08-01T08:22:05.000Z" },
+      { "status": "approved", "timestamp": "2026-08-01T09:47:13.000Z" },
+      { "status": "enquiry_sent", "timestamp": "2026-08-01T10:02:48.000Z", "note": "portal form zoopla, 2026-08-01T10:02Z" }
+    ]
+  },
+  {
+    "id": "l006",
+    "address": "Willow Court, Highfield, London ZZ4",
+    "price_pcm": 3995,
+    "beds": 4,
+    "baths": 1,
+    "available_from": "2026-08-28",
+    "property_type": "Flat (purpose-built block)",
+    "agent": "Sample & Co, Highfield",
+    "agent_phone": "020 7946 0202",
+    "portals": [
+      { "portal": "zoopla", "portal_id": "example-zp-006", "url": "https://www.zoopla.co.uk/to-rent/details/example-zp-006/" }
+    ],
+    "status": "viewing_booked",
+    "flags": ["H2", "H3"],
+    "scores": {
+      "total": 0,
+      "breakdown": { "property_type": -1, "garden": 0, "excess_reception": 1, "basement": 0, "bathrooms_beyond_floor": 0, "b_road": 0, "price_penalty": 0 },
+      "notes": "Score understates it: the rubric punishes garden-less flats, but price, date, a separate reception and a separate WC are all strong."
+    },
+    "evidence": {
+      "H1": "PASS: available 28 August",
+      "H2": "PASS on description (separate reception room and separate kitchen). No floorplan - FLAG",
+      "H3": "UNVERIFIED - FLAG: no measurements published",
+      "H4": "PASS: residential street",
+      "H5": "PASS: separate WC listed alongside the bathroom"
+    },
+    "telegram_message_id": 33,
+    "renudged": true,
+    "viewing_checklist": [
+      "H2 - measure the reception: it must be a real room beyond the four bedrooms, or 25 m² if open-plan",
+      "H3 - pace out the dining space: need 3.4 m x 2.4 m clear for eight at dinner",
+      "Confirm the separate WC really is separate from the bathroom",
+      "Confirm it is one joint tenancy for four, not room-by-room",
+      "Water pressure at peak: shower and a tap together",
+      "Phone signal in every room, on each housemate's network",
+      "Damp and mould: behind furniture, window reveals, ceiling corners",
+      "Neighbours above and below: how much noise carries"
+    ],
+    "history": [
+      { "status": "seen", "timestamp": "2026-08-01T15:17:14.000Z", "note": "first seen on zoopla" },
+      { "status": "queued", "timestamp": "2026-08-01T15:17:40.000Z" },
+      { "status": "notified", "timestamp": "2026-08-01T15:37:50.000Z" },
+      { "status": "approved", "timestamp": "2026-08-02T09:09:10.000Z" },
+      { "status": "enquiry_sent", "timestamp": "2026-08-02T09:15:45.000Z", "note": "portal form zoopla, viewing requested, 2026-08-02T09:15Z" },
+      { "status": "viewing_booked", "timestamp": "2026-08-07T20:08:58.000Z", "note": "2026-08-12 13:30" }
+    ]
+  },
+  {
+    "id": "l007",
+    "address": "Mill Lane, Mill Fields, London ZZ2",
+    "price_pcm": 4400,
+    "beds": 4,
+    "baths": 2,
+    "available_from": "2026-08-15",
+    "property_type": "House (semi-detached)",
+    "agent": "Placeholder Homes, Mill Fields",
+    "agent_phone": "020 7946 0303",
+    "portals": [
+      { "portal": "rightmove", "portal_id": "example-rm-007", "url": "https://www.rightmove.co.uk/properties/example-rm-007" }
+    ],
+    "status": "offer_rejected",
+    "flags": [],
+    "scores": {
+      "total": 6,
+      "breakdown": { "property_type": 3, "garden": 1, "excess_reception": 1, "basement": 2, "bathrooms_beyond_floor": 1, "b_road": 0, "price_penalty": -2 }
+    },
+    "evidence": {
+      "H1": "PASS: available 15 August, the first day of the window",
+      "H2": "PASS: lower-ground reception 5.2 m x 4.0 m plus kitchen-diner",
+      "H3": "PASS: kitchen-diner 5.5 m x 3.1 m, table space clear of units",
+      "H4": "PASS: residential street",
+      "H5": "PASS: two bathrooms"
+    },
+    "telegram_message_id": 22,
+    "viewing_checklist": [
+      "Water pressure at peak",
+      "Damp in the lower-ground reception",
+      "Phone signal in every room"
+    ],
+    "history": [
+      { "status": "seen", "timestamp": "2026-07-31T20:01:30.000Z", "note": "first seen on rightmove" },
+      { "status": "queued", "timestamp": "2026-07-31T20:03:12.000Z" },
+      { "status": "notified", "timestamp": "2026-07-31T20:03:50.000Z" },
+      { "status": "approved", "timestamp": "2026-08-01T08:40:00.000Z" },
+      { "status": "enquiry_sent", "timestamp": "2026-08-01T08:52:31.000Z", "note": "portal form rightmove (handed to Thomas: account wall), 2026-08-01T08:52Z" },
+      { "status": "viewing_booked", "timestamp": "2026-08-03T11:20:00.000Z", "note": "2026-08-04 17:30" },
+      { "status": "viewing_done", "timestamp": "2026-08-04T18:30:00.000Z", "note": "viewed 2026-08-04 17:30" },
+      { "status": "offer_rejected", "timestamp": "2026-08-06T14:45:00.000Z", "note": "landlord accepted a higher offer from another group" }
+    ]
+  },
+  {
+    "id": "l008",
+    "address": "Station Approach, Parkgate, London ZZ5",
+    "price_pcm": 3700,
+    "beds": 4,
+    "baths": 2,
+    "available_from": "2026-09-01",
+    "property_type": "Conversion flat",
+    "agent": "Sample & Co, Parkgate",
+    "portals": [
+      { "portal": "zoopla", "portal_id": "example-zp-008", "url": "https://www.zoopla.co.uk/to-rent/details/example-zp-008/" }
+    ],
+    "status": "withdrawn",
+    "flags": ["H3"],
+    "scores": {
+      "total": 3,
+      "breakdown": { "property_type": 1, "garden": 1, "excess_reception": 0, "bathrooms_beyond_floor": 1, "b_road": 0, "price_penalty": 0 }
+    },
+    "evidence": {
+      "H2": "PASS: separate reception 4.0 m x 3.8 m",
+      "H3": "UNVERIFIED - FLAG: kitchen too narrow to judge from photos"
+    },
+    "telegram_message_id": 18,
+    "history": [
+      { "status": "seen", "timestamp": "2026-07-31T20:02:40.000Z", "note": "first seen on zoopla" },
+      { "status": "queued", "timestamp": "2026-07-31T20:04:00.000Z" },
+      { "status": "notified", "timestamp": "2026-07-31T20:04:20.000Z" },
+      { "status": "withdrawn", "timestamp": "2026-08-02T10:15:00.000Z", "note": "listing removed from Zoopla before Thomas decided" }
+    ]
+  }
+]
