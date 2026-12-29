@@ -1,0 +1,26 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Run Node tests
+        run: node --test scripts/*.test.mjs
+      - name: Verify the archived dashboard
+        run: |
+          node scripts/dashboard.mjs --demo --out=/tmp/house-huntah.html
+          cmp house-huntah.html /tmp/house-huntah.html

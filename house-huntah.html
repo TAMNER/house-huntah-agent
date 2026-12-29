@@ -1,3 +1,7 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
 <title>House Huntah</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
@@ -60,27 +64,47 @@
     border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; font-size: 0.88rem; }
   .reject-row .reason { color: var(--ink-2); flex-basis: 100%; }
   .empty { color: var(--ink-2); font-style: italic; }
+  .demo-tools { display: grid; grid-template-columns: minmax(220px, 2fr) minmax(180px, 1fr); gap: 14px; align-items: end;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+  .demo-field { display: flex; flex-direction: column; gap: 5px; font-size: 0.85rem; font-weight: 600; }
+  .demo-field input, .demo-field select { min-width: 0; background: var(--bg); color: var(--ink); border: 1px solid var(--line);
+    border-radius: 6px; padding: 9px 10px; font: inherit; }
+  .demo-count { grid-column: 1 / -1; margin: 0; color: var(--ink-2); font-size: 0.82rem; }
+  @media (max-width: 560px) { .demo-tools { grid-template-columns: 1fr; } .demo-count { grid-column: auto; } }
+  [hidden] { display: none !important; }
   footer { color: var(--ink-2); font-size: 0.8rem; border-top: 1px solid var(--line); padding-top: 12px; }
   a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   #refresh { align-self: flex-start; background: var(--accent); color: var(--accent-ink); border: 0;
     border-radius: 999px; padding: 8px 18px; font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
   #refresh:hover { filter: brightness(1.08); }
 </style>
+</head>
+<body>
 <div class="wrap">
   <header>
-    <h1>🏠 The 4-Bed Hunt</h1>
-    <div class="sub">Thomas · Alex · Sam · Jamie — target: 4 beds, £3,000–£4,500, 1 Sep 2026</div>
-    <div id="asof">Updated Mon 10 Aug, 20:07 · the pipeline sweeps hourly, 08:00–22:00</div>
+    <h1>House Huntah</h1>
+    <div class="sub">Fictional demo · Eight listings from a four-bedroom rental search. Open a listing to review the evidence.</div>
   </header>
-  <div id="stale" role="alert">🔄 This page was generated <span id="stale-when"></span> — <strong>reload for the latest</strong>. If it still says this after reloading, the pipeline really is down.</div>
-  <button id="refresh" type="button">↻ Refresh</button>
+  <div class="demo-tools" aria-label="Filter fictional sample listings">
+    <label class="demo-field" for="demo-search">Search sample listings
+      <input id="demo-search" type="search" placeholder="Address, status, or note" autocomplete="off">
+    </label>
+    <label class="demo-field" for="demo-status">Show status
+      <select id="demo-status">
+        <option value="all">All statuses</option>
+        <option value="rejected_auto">Auto-rejected</option><option value="notified">Awaiting decision</option><option value="rejected_user">Rejected by Thomas</option><option value="enquiry_sent">Enquiry sent</option><option value="viewing_booked">Viewing booked</option><option value="offer_rejected">Offer rejected</option><option value="withdrawn">Withdrawn</option>
+      </select>
+    </label>
+    <p id="demo-count" class="demo-count" aria-live="polite"></p>
+  </div>
+
   <div class="tiles">
     <div class="tile"><div class="n">1</div><div class="l">awaiting Thomas</div></div><div class="tile"><div class="n">2</div><div class="l">on the shortlist</div></div><div class="tile"><div class="n">5</div><div class="l">rejected</div></div><div class="tile"><div class="n">8</div><div class="l">seen total</div></div>
   </div>
-  <section>
+  <section data-demo-section="awaiting">
     <h2>Awaiting Thomas — 1</h2>
     <div class="cards">
-  <article class="card">
+  <article class="card" data-demo-record data-demo-status="notified" data-demo-search="cobble street, mill fields, london zz2 awaiting decision first seen on zoopla">
     <div class="card-top">
       <span class="price">£4,250</span>
       <span class="addr">Cobble Street, Mill Fields, London ZZ2</span>
@@ -90,23 +114,23 @@
     <div class="card-meta">
       <span>avail 2026-08-25</span>
       <span>4 bed · 2 bath</span>
-      <span class="links"><a href="https://www.zoopla.co.uk/to-rent/details/example-zp-003/" target="_blank" rel="noopener">zoopla</a></span>
+
       <span class="chip warn">⚠ confirm H2</span><span class="chip warn">⚠ confirm H3</span>
     </div>
-    
+
     <details class="ev"><summary>evidence</summary>
       <ul>
         <li><strong>H1:</strong> PASS: available 25 August</li><li><strong>H2:</strong> UNVERIFIED - FLAG: description says 'large reception room' but no floorplan is published</li><li><strong>H3:</strong> UNVERIFIED - FLAG: no dimensions published</li><li><strong>H4:</strong> PASS: Cobble Street is a residential side street</li><li><strong>H5:</strong> PASS: two bathrooms listed</li>
         <li><strong>score:</strong> property_type +1 · garden 0 · excess_reception 0 · bathrooms_beyond_floor +1 · b_road 0 · price_penalty -1 · roof_terrace +1</li>
       </ul>
     </details>
-    
+
   </article></div>
   </section>
-  <section>
+  <section data-demo-section="shortlist">
     <h2>Shortlist — 2</h2>
     <div class="cards">
-  <article class="card">
+  <article class="card" data-demo-record data-demo-status="enquiry_sent" data-demo-search="orchard row, kingsmere, london zz1 enquiry sent portal form zoopla, 2026-08-01t10:02z">
     <div class="card-top">
       <span class="price">£3,950</span>
       <span class="addr">Orchard Row, Kingsmere, London ZZ1</span>
@@ -116,23 +140,23 @@
     <div class="card-meta">
       <span>avail 2026-08-29</span>
       <span>4 bed · 1 bath</span>
-      <span class="links"><a href="https://www.rightmove.co.uk/properties/example-rm-005" target="_blank" rel="noopener">rightmove</a> · <a href="https://www.zoopla.co.uk/to-rent/details/example-zp-005/" target="_blank" rel="noopener">zoopla</a></span>
+
       <span class="chip warn">⚠ confirm H3</span>
     </div>
-    
+
     <details class="ev"><summary>evidence</summary>
       <ul>
         <li><strong>H1:</strong> PASS: available 29 August</li><li><strong>H2:</strong> PASS: through-lounge 7.1 m x 3.6 m, separate from the bedrooms</li><li><strong>H3:</strong> UNVERIFIED - FLAG: kitchen dimensions not printed; photos suggest a table for six, maybe eight</li><li><strong>H4:</strong> PASS: residential street</li><li><strong>H5:</strong> PASS: one bathroom plus a separate ground-floor WC on the floorplan</li>
         <li><strong>score:</strong> property_type +3 · garden +1 · excess_reception +1 · basement 0 · bathrooms_beyond_floor 0 · b_road 0 · price_penalty 0</li>
       </ul>
     </details>
-    
+
   </article></div>
   </section>
-  <section>
+  <section data-demo-section="viewings">
     <h2>Viewings — 1</h2>
     <div class="cards">
-  <article class="card">
+  <article class="card" data-demo-record data-demo-status="viewing_booked" data-demo-search="willow court, highfield, london zz4 viewing booked 2026-08-12 13:30">
     <div class="card-top">
       <span class="price">£3,995</span>
       <span class="addr">Willow Court, Highfield, London ZZ4</span>
@@ -142,93 +166,94 @@
     <div class="card-meta">
       <span>avail 2026-08-28</span>
       <span>4 bed · 1 bath</span>
-      <span class="links"><a href="https://www.zoopla.co.uk/to-rent/details/example-zp-006/" target="_blank" rel="noopener">zoopla</a></span>
+
       <span class="chip warn">⚠ confirm H2</span><span class="chip warn">⚠ confirm H3</span>
     </div>
-    
+
     <details class="ev"><summary>evidence</summary>
       <ul>
         <li><strong>H1:</strong> PASS: available 28 August</li><li><strong>H2:</strong> PASS on description (separate reception room and separate kitchen). No floorplan - FLAG</li><li><strong>H3:</strong> UNVERIFIED - FLAG: no measurements published</li><li><strong>H4:</strong> PASS: residential street</li><li><strong>H5:</strong> PASS: separate WC listed alongside the bathroom</li>
         <li><strong>score:</strong> property_type -1 · garden 0 · excess_reception +1 · basement 0 · bathrooms_beyond_floor 0 · b_road 0 · price_penalty 0</li>
       </ul>
     </details>
-    
+
     <div class="viewing">
       <span class="chip good">📅 2026-08-12 13:30</span>
       <ul class="checklist"><li>H2 - measure the reception: it must be a real room beyond the four bedrooms, or 25 m² if open-plan</li><li>H3 - pace out the dining space: need 3.4 m x 2.4 m clear for eight at dinner</li><li>Confirm the separate WC really is separate from the bathroom</li><li>Confirm it is one joint tenancy for four, not room-by-room</li><li>Water pressure at peak: shower and a tap together</li><li>Phone signal in every room, on each housemate's network</li><li>Damp and mould: behind furniture, window reveals, ceiling corners</li><li>Neighbours above and below: how much noise carries</li></ul>
     </div>
   </article></div>
   </section>
-  <section>
+  <section data-demo-section="rejected">
     <h2>Rejected — 5</h2>
     <ul class="reject-list">
-  <li class="reject-row">
+  <li class="reject-row" data-demo-record data-demo-status="rejected_auto" data-demo-search="quarry lane, kingsmere, london, zz1 auto-rejected h2: only communal space is open-plan, 18.1 m² (&lt; 25 m²)">
     <span class="addr">Quarry Lane, Kingsmere, London, ZZ1</span>
     <span class="price">£3,850</span>
     <span class="chip muted">Auto-rejected</span>
-    <span class="links"><a href="https://www.rightmove.co.uk/properties/example-rm-001" target="_blank" rel="noopener">rightmove</a> · <a href="https://www.zoopla.co.uk/to-rent/details/example-zp-001/" target="_blank" rel="noopener">zoopla</a></span>
+
     <span class="reason">H2: only communal space is open-plan, 18.1 m² (&lt; 25 m²)</span>
   </li>
-  <li class="reject-row">
+  <li class="reject-row" data-demo-record data-demo-status="rejected_auto" data-demo-search="lock terrace, eastmarsh, london zz3 auto-rejected h6: in eastmarsh (excluded area)">
     <span class="addr">Lock Terrace, Eastmarsh, London ZZ3</span>
     <span class="price">£4,000</span>
     <span class="chip muted">Auto-rejected</span>
-    <span class="links"><a href="https://www.rightmove.co.uk/properties/example-rm-002" target="_blank" rel="noopener">rightmove</a></span>
+
     <span class="reason">H6: in Eastmarsh (excluded area)</span>
   </li>
-  <li class="reject-row">
+  <li class="reject-row" data-demo-record data-demo-status="rejected_user" data-demo-search="ferry road, kingsmere, london zz1 rejected by thomas too much traffic noise in the bedrooms">
     <span class="addr">Ferry Road, Kingsmere, London ZZ1</span>
     <span class="price">£3,600</span>
     <span class="chip muted">Rejected by Thomas</span>
-    <span class="links"><a href="https://www.zoopla.co.uk/to-rent/details/example-zp-004/" target="_blank" rel="noopener">zoopla</a></span>
+
     <span class="reason">too much traffic noise in the bedrooms</span>
   </li>
-  <li class="reject-row">
+  <li class="reject-row" data-demo-record data-demo-status="offer_rejected" data-demo-search="mill lane, mill fields, london zz2 offer rejected landlord accepted a higher offer from another group">
     <span class="addr">Mill Lane, Mill Fields, London ZZ2</span>
     <span class="price">£4,400</span>
     <span class="chip muted">Offer rejected</span>
-    <span class="links"><a href="https://www.rightmove.co.uk/properties/example-rm-007" target="_blank" rel="noopener">rightmove</a></span>
+
     <span class="reason">landlord accepted a higher offer from another group</span>
   </li>
-  <li class="reject-row">
+  <li class="reject-row" data-demo-record data-demo-status="withdrawn" data-demo-search="station approach, parkgate, london zz5 withdrawn listing removed from zoopla before thomas decided">
     <span class="addr">Station Approach, Parkgate, London ZZ5</span>
     <span class="price">£3,700</span>
     <span class="chip muted">Withdrawn</span>
-    <span class="links"><a href="https://www.zoopla.co.uk/to-rent/details/example-zp-008/" target="_blank" rel="noopener">zoopla</a></span>
+
     <span class="reason">listing removed from Zoopla before Thomas decided</span>
   </li></ul>
   </section>
-  
-  <footer>
-    Last run: <span id="last-run">2026-08-10T19:07:03.000Z</span>
-     · rightmove: ok · zoopla: ok
-    · generated 2026-11-25 12:19Z
-  </footer>
+
+  <footer>Fictional example generated from the repository's sample records.</footer>
 </div>
 <script>
   (function () {
-    var last = "2026-08-10T19:07:03.000Z";
-    if (!last) return;
-    var ageH = (Date.now() - Date.parse(last)) / 3600000;
-    // Polling hours are defined in London time regardless of the viewer's TZ.
-    var hour = parseInt(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "numeric", hourCycle: "h23" }).format(new Date()), 10);
-    if (ageH > 2 && hour >= 8 && hour < 22) {
-      // A static page cannot know the pipeline's current state - only when IT
-      // was made. Left open or served from cache it goes stale on its own, so
-      // the copy asks for a reload rather than declaring an outage.
-      document.getElementById("stale-when").textContent =
-        Math.round(ageH) + "h ago (" + last.slice(0, 16).replace("T", " ") + "Z)";
-      document.getElementById("stale").style.display = "block";
+    var status = document.getElementById("demo-status");
+    var search = document.getElementById("demo-search");
+    var count = document.getElementById("demo-count");
+    var records = Array.from(document.querySelectorAll("[data-demo-record]"));
+    var sections = Array.from(document.querySelectorAll("[data-demo-section]"));
+
+    function applyFilters() {
+      var query = search.value.trim().toLowerCase();
+      var visible = 0;
+      records.forEach(function (record) {
+        var matchesStatus = status.value === "all" || record.dataset.demoStatus === status.value;
+        var matchesQuery = !query || record.dataset.demoSearch.includes(query);
+        record.hidden = !(matchesStatus && matchesQuery);
+        if (!record.hidden) visible += 1;
+      });
+
+      sections.forEach(function (section) {
+        var sectionRecords = Array.from(section.querySelectorAll("[data-demo-record]"));
+        section.hidden = sectionRecords.length > 0 && sectionRecords.every(function (record) { return record.hidden; });
+      });
+      count.textContent = visible + " of " + records.length + " sample listings shown";
     }
 
-    // This page is a snapshot, so a viewer's browser will happily serve a
-    // cached copy for hours. Manual refresh, plus an automatic re-fetch when
-    // the tab regains focus and the copy is over 10 minutes old - which never
-    // yanks the page out from under someone mid-read.
-    document.getElementById("refresh").addEventListener("click", function () { location.reload(); });
-    document.addEventListener("visibilitychange", function () {
-      if (document.visibilityState !== "visible") return;
-      if ((Date.now() - Date.parse(last)) / 60000 > 10) location.reload();
-    });
+    status.addEventListener("change", applyFilters);
+    search.addEventListener("input", applyFilters);
+    applyFilters();
   })();
 </script>
+</body>
+</html>
