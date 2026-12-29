@@ -1,21 +1,14 @@
 #!/usr/bin/env node
 // Dashboard generator (ticket T006) — reads the store, writes self-contained
-// HTML to stdout (or --out=FILE). Fragment-style (no doctype/html/body): the
-// Artifact pipeline wraps it, and browsers render it standalone too.
+// HTML to stdout (or --out=FILE). Keep the live fragment for the Artifact
+// pipeline. The archive is a stand-alone document with explicit UTF-8.
 // No external resource loads — Artifact CSP blocks them.
 import { writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { dataDirFrom, loadListings, loadRuns } from "./data.mjs";
 
-const args = process.argv.slice(2);
-const dataDir = dataDirFrom(process.argv.slice(2));
-let outFile = null;
-for (const a of args) {
-  if (a.startsWith("--data-dir=")) { /* handled by dataDirFrom */ }
-  else if (a.startsWith("--out=")) outFile = a.slice("--out=".length);
-}
-
-const listings = loadListings(dataDir);
-const runs = loadRuns(dataDir);
+export function renderDashboard({ listings, runs, archiveDemo = false }) {
 const lastRun = runs.at(-1) ?? null;
 
 const esc = (s) =>
@@ -60,6 +53,7 @@ const links = (r) =>
     .filter((p) => p.url)
     .map((p) => `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.portal)}</a>`)
     .join(" · ");
+const portalLinks = (r) => archiveDemo ? "" : `<span class="links">${links(r)}</span>`;
 
 const flagChips = (r) =>
   (r.flags ?? []).map((f) => `<span class="chip warn">⚠ confirm ${esc(f)}</span>`).join("");
@@ -78,7 +72,7 @@ const evidenceBlock = (r) => {
 };
 
 const card = (r, extra = "") => `
-  <article class="card">
+  <article class="card" ${demoRecordAttrs(r)}>
     <div class="card-top">
       <span class="price">${gbp(r.price_pcm)}</span>
       <span class="addr">${esc(r.address)}</span>
@@ -88,7 +82,7 @@ const card = (r, extra = "") => `
     <div class="card-meta">
       ${r.available_from ? `<span>avail ${esc(r.available_from)}</span>` : ""}
       ${r.beds ? `<span>${esc(r.beds)} bed · ${esc(r.baths ?? "?")} bath</span>` : ""}
-      <span class="links">${links(r)}</span>
+      ${portalLinks(r)}
       ${flagChips(r)}
     </div>
     ${evidenceBlock(r)}
@@ -96,11 +90,11 @@ const card = (r, extra = "") => `
   </article>`;
 
 const rejectedRow = (r) => `
-  <li class="reject-row">
+  <li class="reject-row" ${demoRecordAttrs(r)}>
     <span class="addr">${esc(r.address)}</span>
     <span class="price">${gbp(r.price_pcm)}</span>
     <span class="chip muted">${esc(STATUS_LABEL[r.status] ?? r.status)}</span>
-    <span class="links">${links(r)}</span>
+    ${portalLinks(r)}
     <span class="reason">${esc(lastNote(r))}</span>
   </li>`;
 
@@ -119,6 +113,10 @@ const tiles = [
   { n: rejected.length, label: "rejected" },
   { n: listings.length, label: "seen total" },
 ];
+const demoStatuses = [...new Set(listings.map((listing) => listing.status))];
+const demoRecordAttrs = (r) => archiveDemo
+  ? `data-demo-record data-demo-status="${esc(r.status)}" data-demo-search="${esc(`${r.address ?? ""} ${STATUS_LABEL[r.status] ?? r.status} ${lastNote(r)}`.toLowerCase())}"`
+  : "";
 
 const html = `<title>House Huntah</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -182,6 +180,14 @@ const html = `<title>House Huntah</title>
     border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; font-size: 0.88rem; }
   .reject-row .reason { color: var(--ink-2); flex-basis: 100%; }
   .empty { color: var(--ink-2); font-style: italic; }
+  .demo-tools { display: grid; grid-template-columns: minmax(220px, 2fr) minmax(180px, 1fr); gap: 14px; align-items: end;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+  .demo-field { display: flex; flex-direction: column; gap: 5px; font-size: 0.85rem; font-weight: 600; }
+  .demo-field input, .demo-field select { min-width: 0; background: var(--bg); color: var(--ink); border: 1px solid var(--line);
+    border-radius: 6px; padding: 9px 10px; font: inherit; }
+  .demo-count { grid-column: 1 / -1; margin: 0; color: var(--ink-2); font-size: 0.82rem; }
+  @media (max-width: 560px) { .demo-tools { grid-template-columns: 1fr; } .demo-count { grid-column: auto; } }
+  [hidden] { display: none !important; }
   footer { color: var(--ink-2); font-size: 0.8rem; border-top: 1px solid var(--line); padding-top: 12px; }
   a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   #refresh { align-self: flex-start; background: var(--accent); color: var(--accent-ink); border: 0;
@@ -190,39 +196,82 @@ const html = `<title>House Huntah</title>
 </style>
 <div class="wrap">
   <header>
-    <h1>🏠 The 4-Bed Hunt</h1>
-    <div class="sub">Thomas · Alex · Sam · Jamie — target: 4 beds, £3,000–£4,500, 1 Sep 2026</div>
-    <div id="asof">Updated ${lastRun ? esc(londonStamp(lastRun.timestamp)) : "never"} · the pipeline sweeps hourly, 08:00–22:00</div>
+    <h1>${archiveDemo ? "House Huntah" : "🏠 The 4-Bed Hunt"}</h1>
+    ${archiveDemo
+      ? `<div class="sub">Fictional demo · Eight listings from a four-bedroom rental search. Open a listing to review the evidence.</div>`
+      : `<div class="sub">Thomas · Alex · Sam · Jamie — target: 4 beds, £3,000–£4,500, 1 Sep 2026</div>
+    <div id="asof">Updated ${lastRun ? esc(londonStamp(lastRun.timestamp)) : "never"} · the pipeline sweeps hourly, 08:00–22:00</div>`}
   </header>
-  <div id="stale" role="alert">🔄 This page was generated <span id="stale-when"></span> — <strong>reload for the latest</strong>. If it still says this after reloading, the pipeline really is down.</div>
-  <button id="refresh" type="button">↻ Refresh</button>
+  ${archiveDemo ? `<div class="demo-tools" aria-label="Filter fictional sample listings">
+    <label class="demo-field" for="demo-search">Search sample listings
+      <input id="demo-search" type="search" placeholder="Address, status, or note" autocomplete="off">
+    </label>
+    <label class="demo-field" for="demo-status">Show status
+      <select id="demo-status">
+        <option value="all">All statuses</option>
+        ${demoStatuses.map((status) => `<option value="${esc(status)}">${esc(STATUS_LABEL[status] ?? status)}</option>`).join("")}
+      </select>
+    </label>
+    <p id="demo-count" class="demo-count" aria-live="polite"></p>
+  </div>` : ""}
+  ${archiveDemo ? "" : `<div id="stale" role="alert">🔄 This page was generated <span id="stale-when"></span> — <strong>reload for the latest</strong>. If it still says this after reloading, the pipeline really is down.</div>
+  <button id="refresh" type="button">↻ Refresh</button>`}
   <div class="tiles">
     ${tiles.map((t) => `<div class="tile"><div class="n">${t.n}</div><div class="l">${t.label}</div></div>`).join("")}
   </div>
-  <section>
+  <section ${archiveDemo ? 'data-demo-section="awaiting"' : ""}>
     <h2>Awaiting Thomas — ${awaiting.length}</h2>
-    <div class="cards">${awaiting.map((r) => card(r)).join("") || `<p class="empty">Nothing waiting. The pipeline decides; Thomas approves.</p>`}</div>
+    <div class="cards">${awaiting.map((r) => card(r)).join("") || `<p class="empty">${archiveDemo ? "No sample decisions are pending." : "Nothing waiting. The pipeline decides; Thomas approves."}</p>`}</div>
   </section>
-  <section>
+  <section ${archiveDemo ? 'data-demo-section="shortlist"' : ""}>
     <h2>Shortlist — ${shortlist.length}</h2>
     <div class="cards">${shortlist.filter((r) => r.status !== "viewing_booked").map((r) => card(r)).join("") || (viewings.length ? "" : `<p class="empty">No approved properties yet.</p>`)}</div>
   </section>
-  <section>
+  <section ${archiveDemo ? 'data-demo-section="viewings"' : ""}>
     <h2>Viewings — ${viewings.length}</h2>
     <div class="cards">${viewings.map(viewingBlock).join("") || `<p class="empty">No viewings booked.</p>`}</div>
   </section>
-  <section>
+  <section ${archiveDemo ? 'data-demo-section="rejected"' : ""}>
     <h2>Rejected — ${rejected.length}</h2>
     <ul class="reject-list">${rejected.map(rejectedRow).join("") || `<li class="empty">Nothing rejected yet.</li>`}</ul>
   </section>
-  ${listings.length === 0 ? `<p class="empty">No listings yet — the store is empty. First hourly run will change that.</p>` : ""}
-  <footer>
+  ${listings.length === 0 ? `<p class="empty">${archiveDemo ? "This sample has no listings yet." : "No listings yet — the store is empty. First hourly run will change that."}</p>` : ""}
+  ${archiveDemo ? `<footer>Fictional example generated from the repository's sample records.</footer>` : `<footer>
     Last run: <span id="last-run">${lastRun ? esc(lastRun.timestamp) : "never"}</span>
     ${lastRun?.portals ? ` · rightmove: ${esc(lastRun.portals.rightmove)} · zoopla: ${esc(lastRun.portals.zoopla)}` : ""}
     · generated ${new Date().toISOString().slice(0, 16).replace("T", " ")}Z
-  </footer>
+  </footer>`}
 </div>
-<script>
+${archiveDemo ? `<script>
+  (function () {
+    var status = document.getElementById("demo-status");
+    var search = document.getElementById("demo-search");
+    var count = document.getElementById("demo-count");
+    var records = Array.from(document.querySelectorAll("[data-demo-record]"));
+    var sections = Array.from(document.querySelectorAll("[data-demo-section]"));
+
+    function applyFilters() {
+      var query = search.value.trim().toLowerCase();
+      var visible = 0;
+      records.forEach(function (record) {
+        var matchesStatus = status.value === "all" || record.dataset.demoStatus === status.value;
+        var matchesQuery = !query || record.dataset.demoSearch.includes(query);
+        record.hidden = !(matchesStatus && matchesQuery);
+        if (!record.hidden) visible += 1;
+      });
+
+      sections.forEach(function (section) {
+        var sectionRecords = Array.from(section.querySelectorAll("[data-demo-record]"));
+        section.hidden = sectionRecords.length > 0 && sectionRecords.every(function (record) { return record.hidden; });
+      });
+      count.textContent = visible + " of " + records.length + " sample listings shown";
+    }
+
+    status.addEventListener("change", applyFilters);
+    search.addEventListener("input", applyFilters);
+    applyFilters();
+  })();
+</script>` : `<script>
   (function () {
     var last = ${JSON.stringify(lastRun?.timestamp ?? null)};
     if (!last) return;
@@ -249,7 +298,24 @@ const html = `<title>House Huntah</title>
     });
   })();
 </script>
-`;
+`}`;
 
-if (outFile) writeFileSync(outFile, html);
-else process.stdout.write(html);
+  const content = html.replace(/[ \t]+$/gm, "").trimEnd() + "\n";
+  if (!archiveDemo) return content;
+  const head = '<!doctype html>\n<html lang="en-GB">\n<head>\n<meta charset="utf-8">\n';
+  return head + content.replace("</style>", "</style>\n</head>\n<body>") + "</body>\n</html>\n";
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  const args = process.argv.slice(2);
+  const dataDir = dataDirFrom(args);
+  const outFile = args.find((arg) => arg.startsWith("--out="))?.slice("--out=".length) ?? null;
+  const html = renderDashboard({
+    listings: loadListings(dataDir),
+    runs: loadRuns(dataDir),
+    archiveDemo: args.includes("--demo"),
+  });
+
+  if (outFile) writeFileSync(outFile, html);
+  else process.stdout.write(html);
+}
